@@ -24,3 +24,4 @@ jobs:
         run: |
           python -m defect_risk.train --scenario inspection_triage
           git diff --exit-code -I '"trained_at"' -I '"python"' artifacts/inspection_triage_metrics.json
+          git diff --exit-code artifacts/inspection_triage_scores.csv

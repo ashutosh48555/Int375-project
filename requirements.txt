@@ -11,3 +11,4 @@ fastapi==0.168.3
 uvicorn==0.58.0
 pydantic==2.14.4
 streamlit==1.68.0
+altair==6.4.0

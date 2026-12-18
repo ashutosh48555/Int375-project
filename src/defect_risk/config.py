@@ -71,3 +71,27 @@ SCENARIOS: dict[str, Scenario] = {
 # full QA is assumed to cost 10x an unnecessary full inspection.
 COST_MISSED_DEFECT = 10.0
 COST_FALSE_ALARM = 1.0
+
+# Plain-English names for every signal, used by the app, the API explanations
+# and the docs. The dataset ships without units we could verify, so the app
+# shows each signal's valid range instead of a unit.
+FEATURE_LABELS: dict[str, str] = {
+    "ProductionVolume": "Production volume",
+    "ProductionCost": "Production cost",
+    "SupplierQuality": "Supplier quality",
+    "DeliveryDelay": "Delivery delay",
+    "DefectRate": "Defect rate in sample",
+    "QualityScore": "Quality score",
+    "MaintenanceHours": "Maintenance hours",
+    "DowntimePercentage": "Downtime %",
+    "InventoryTurnover": "Inventory turnover",
+    "StockoutRate": "Stockout rate",
+    "WorkerProductivity": "Worker productivity",
+    "SafetyIncidents": "Safety incidents",
+    "EnergyConsumption": "Energy consumption",
+    "EnergyEfficiency": "Energy efficiency",
+    "AdditiveProcessTime": "Additive process time",
+    "AdditiveMaterialCost": "Additive material cost",
+}
+# Signals stored as whole numbers in the dataset.
+INTEGER_FEATURES = {"ProductionVolume", "DeliveryDelay", "MaintenanceHours", "SafetyIncidents"}

@@ -26,3 +26,9 @@ def test_predict_rejects_out_of_range(batch):
 def test_model_info():
     r = client.get("/model-info")
     assert r.status_code == 200 and "selected_model" in r.json()
+
+
+def test_predict_returns_reasons(batch):
+    body = client.post("/predict", json=[batch]).json()[0]
+    assert len(body["reasons"]) == 3
+    assert {"feature", "label", "value", "contribution", "direction"} <= set(body["reasons"][0])

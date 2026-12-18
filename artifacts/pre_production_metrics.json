@@ -244,7 +244,72 @@
       }
     }
   },
-  "trained_at": "2026-12-18T13:01:49+00:00",
+  "calibration": {
+    "test_table": [
+      {
+        "band": [
+          0.0,
+          0.1
+        ],
+        "n": 0,
+        "mean_predicted": null,
+        "observed_defect_rate": null
+      },
+      {
+        "band": [
+          0.1,
+          0.3
+        ],
+        "n": 3,
+        "mean_predicted": 0.2855,
+        "observed_defect_rate": 0.6667
+      },
+      {
+        "band": [
+          0.3,
+          0.5
+        ],
+        "n": 40,
+        "mean_predicted": 0.4236,
+        "observed_defect_rate": 0.725
+      },
+      {
+        "band": [
+          0.5,
+          0.7
+        ],
+        "n": 93,
+        "mean_predicted": 0.6124,
+        "observed_defect_rate": 0.6989
+      },
+      {
+        "band": [
+          0.7,
+          0.9
+        ],
+        "n": 91,
+        "mean_predicted": 0.7923,
+        "observed_defect_rate": 0.5934
+      },
+      {
+        "band": [
+          0.9,
+          1.0
+        ],
+        "n": 421,
+        "mean_predicted": 0.9793,
+        "observed_defect_rate": 0.9382
+      }
+    ],
+    "test_ece": 0.0874
+  },
+  "sanity_checks": {
+    "duplicate_rows": 0,
+    "rows_in_both_train_and_test": 0,
+    "shuffled_label_cv_roc_auc": 0.5187,
+    "real_label_cv_roc_auc": 0.7982
+  },
+  "trained_at": "2026-12-18T13:48:49+00:00",
   "versions": {
     "python": "3.13.18",
     "scikit-learn": "1.10.0"

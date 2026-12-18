@@ -2,7 +2,9 @@
 
 ![CI](https://github.com/ashutosh48555/Int375-project/actions/workflows/ci.yml/badge.svg)
 
-A model that decides, for each production batch, whether it needs **full QA** or can be **fast-tracked**, tuned so that the rare *missed* high-defect batch is weighted 10× an unnecessary inspection. It ships with a leakage-free training pipeline, a transparent rule baseline, SHAP explanations, a FastAPI service, a Streamlit what-if app, tests and CI.
+A model that decides, for each production batch, whether it needs **full QA** or can be **fast-tracked**, tuned so that the rare *missed* high-defect batch is weighted 10× an unnecessary inspection. It ships with a leakage-free training pipeline, a transparent rule baseline, SHAP explanations, a FastAPI service, a Streamlit app for QA staff, tests and CI.
+
+**Preparing to talk about it?** [`docs/EXPLAINER.md`](docs/EXPLAINER.md) explains why each part exists, defines every metric with the real arithmetic, and lists the limitations and likely interview questions.
 
 ## Results
 
@@ -48,6 +50,19 @@ Each model's threshold is picked on its own out-of-fold predictions; the lowest-
 
 The `pre_production` scenario drops the two inspection outcomes (`DefectRate`, `QualityScore`) to ask whether risk can be predicted before a run starts. It can't, usefully: CV ROC-AUC is ~0.80 but no model beats "inspect everything" at a 10:1 cost ratio (hold-out cost 159.0 vs 159.0). Maintenance hours and production volume carry the remaining signal; a real deployment would need richer process data (sensor traces, machine IDs, operator, material lots) for this use case.
 
+## The app
+
+`streamlit run app/streamlit_app.py` opens a release-check tool with four tabs:
+
+- **Check a batch**: set the signals, get *Send to full QA* or *Fast-track release*, the risk against the cut-off, and the SHAP reasons for that batch. Example buttons load real hold-out batches.
+- **Check a file**: upload a CSV of batches, get a decision and top reason per row, download the results. A sample file is provided.
+- **Set the trade-off**: change how much a missed bad batch costs; the cut-off is re-picked on cross-validation scores (never the hold-out) and the hold-out result updates.
+- **Why trust it**: protocol, baselines, confidence intervals, calibration, sanity checks and limitations.
+
+### Deploy it (Streamlit Community Cloud)
+
+Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, create a new app, and point it at this repository, branch `main`, main file `app/streamlit_app.py`, Python 3.12. It installs `requirements.txt` and reads the committed model from `artifacts/`; no secrets are needed.
+
 ## How it works
 
 ```
@@ -58,19 +73,24 @@ src/defect_risk/
   features.py             domain ratios as a leakage-safe sklearn transformer
   rules.py                transparent threshold-rule baseline
   models.py               candidate models (SMOTE kept inside the pipeline)
-  metrics.py              cost, missed-defect rate, fast-track rate, bootstrap CIs
+  metrics.py              cost, missed-defect rate, fast-track rate, bootstrap CIs, calibration
+  tradeoff.py             re-picks the cut-off for any miss cost, from saved CV scores
+  explain.py              per-batch SHAP reasons (used by the API and the app)
   train.py                CV comparison -> cost-based threshold -> single hold-out eval
   report.py               cost curve, PR curve, calibration, SHAP
   predict.py              load the model bundle and score batches
-api/main.py               FastAPI: /predict, /health, /model-info
-app/streamlit_app.py      what-if demo with per-batch SHAP drivers
-artifacts/                trained models + metrics JSON
+api/main.py               FastAPI: /predict (risk, decision, top 3 reasons), /health, /model-info
+app/streamlit_app.py      release-check app (see above); app/ui.py holds its styling
+artifacts/                trained models, metrics JSON, saved CV and hold-out scores
+docs/EXPLAINER.md         interview guide: why each part, every number, limitations
 reports/figures/          generated plots
 notebooks/                original exploration notebook
-tests/                    schema, features, rules, metrics, training, API (pytest)
+tests/                    schema, features, rules, metrics, calibration, SHAP, training, API, app (pytest)
 ```
 
 Training protocol: stratified 80/20 split → 5-fold stratified CV on the 80% for every candidate → cost-minimising threshold from out-of-fold scores → pick the cheapest model → refit on the 80% → evaluate once on the 20%.
+
+Checks recorded with every run: no duplicate rows, no row in both splits, and the same pipeline trained on shuffled labels scores CV ROC-AUC 0.51 (real labels: 0.91). Calibration on the hold-out: expected calibration error 0.038.
 
 ## Run it
 
@@ -81,10 +101,10 @@ pip install -r requirements-dev.txt && pip install -e .
 
 python -m defect_risk.train            # both scenarios, writes artifacts/
 python -m defect_risk.report           # figures + SHAP
-pytest -q                              # 15 tests
+pytest -q                              # 29 tests
 
 uvicorn api.main:app --reload          # http://127.0.0.1:8000/docs
-streamlit run app/streamlit_app.py     # what-if demo
+streamlit run app/streamlit_app.py     # release-check app
 docker build -t defect-risk . && docker run -p 8000:8000 defect-risk
 ```
 
@@ -104,3 +124,5 @@ curl -X POST localhost:8000/predict -H "Content-Type: application/json" -d '[{
 - The dataset is a public synthetic set ([Kaggle: Predicting Manufacturing Defects](https://www.kaggle.com/datasets/rabieelkharoua/predicting-manufacturing-defects-dataset)); there are no timestamps, machines or lots, so there is no time-based or group-based split. Results show the method, not a factory's real savings.
 - The 10:1 cost ratio is an assumption; change `COST_MISSED_DEFECT` in `config.py` and retrain to see a different operating point.
 - The hold-out has 103 acceptable batches, hence the wide bootstrap intervals.
+- Scores are slightly optimistic in the fast-track zone (2.1% predicted vs 4.3% observed on the hold-out); a real deployment would recalibrate on fresh labelled batches.
+- The source doesn't document units for the signals, so the app shows valid ranges instead of units.

@@ -1,0 +1,20 @@
+[theme]
+base = "light"
+primaryColor = "#16222E"
+backgroundColor = "#E6EAED"
+secondaryBackgroundColor = "#F6F7F8"
+textColor = "#16222E"
+borderColor = "#C5CDD4"
+font = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap"
+headingFont = "Archivo:https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap"
+baseRadius = "4px"
+redColor = "#A3271F"
+greenColor = "#1F6F54"
+yellowColor = "#F2B705"
+linkColor = "#16222E"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+headless = true
