@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements-dev.txt && pip install -e .
+      - name: Unit, API and training smoke tests
+        run: pytest -q
+      - name: Full retrain reproduces the committed hold-out result
+        run: |
+          python -m defect_risk.train --scenario inspection_triage
+          git diff --exit-code -I '"trained_at"' -I '"python"' artifacts/inspection_triage_metrics.json
