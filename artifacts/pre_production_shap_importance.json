@@ -1,0 +1,23 @@
+{
+  "MaintenanceHours": 1.2608,
+  "ProductionVolume": 0.7398,
+  "StockoutRate": 0.2158,
+  "AdditiveMaterialCost": 0.1718,
+  "SupplierQuality": 0.1519,
+  "ProductionCost": 0.1409,
+  "SupplierEfficiency": 0.1403,
+  "DowntimePercentage": 0.1341,
+  "MaintenancePerUnit": 0.1227,
+  "EnergyEfficiency": 0.1152,
+  "InventoryTurnover": 0.0976,
+  "AdditiveEfficiency": 0.0936,
+  "WorkerProductivity": 0.0926,
+  "EffectiveInventoryTurnover": 0.0838,
+  "CostPerUnit": 0.0737,
+  "EnergyConsumption": 0.0722,
+  "AdditiveProcessTime": 0.0595,
+  "IncidentsPerWorker": 0.0514,
+  "DowntimeImpact": 0.0496,
+  "SafetyIncidents": 0.0189,
+  "DeliveryDelay": 0.0064
+}

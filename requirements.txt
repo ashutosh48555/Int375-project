@@ -1,0 +1,13 @@
+# Runtime + training. Pinned so the committed model in artifacts/ loads exactly.
+scikit-learn==1.10.0
+pandas==3.1.2
+numpy==2.5.5
+imbalanced-learn==0.14.2
+xgboost==3.4.1
+shap==0.54.1
+matplotlib==3.11.2
+joblib==1.6.0
+fastapi==0.168.3
+uvicorn==0.58.0
+pydantic==2.14.4
+streamlit==1.68.0
