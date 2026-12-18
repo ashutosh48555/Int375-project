@@ -1,0 +1,255 @@
+{
+  "scenario": "inspection_triage",
+  "description": "End-of-line triage: after sample inspection, decide which batches need full QA and which can be fast-tracked. Uses all 16 signals.",
+  "features": [
+    "ProductionVolume",
+    "ProductionCost",
+    "SupplierQuality",
+    "DeliveryDelay",
+    "DefectRate",
+    "QualityScore",
+    "MaintenanceHours",
+    "DowntimePercentage",
+    "InventoryTurnover",
+    "StockoutRate",
+    "WorkerProductivity",
+    "SafetyIncidents",
+    "EnergyConsumption",
+    "EnergyEfficiency",
+    "AdditiveProcessTime",
+    "AdditiveMaterialCost"
+  ],
+  "n_train": 2592,
+  "n_test": 648,
+  "defect_share": 0.8404,
+  "cost_model": {
+    "missed_defect": 10.0,
+    "false_alarm": 1.0
+  },
+  "selected_model": "hist_gradient_boosting",
+  "cv": {
+    "majority_class": {
+      "threshold": 0.83,
+      "roc_auc": 0.4988,
+      "pr_auc_defect": 0.8399,
+      "pr_auc_ok": 0.1593,
+      "brier": 0.1342,
+      "accuracy": 0.8403,
+      "balanced_accuracy": 0.5,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0,
+      "cost_per_1000": 159.7,
+      "confusion": {
+        "tn": 0,
+        "fp": 414,
+        "fn": 0,
+        "tp": 2178
+      }
+    },
+    "threshold_rules": {
+      "threshold": 0.5,
+      "roc_auc": null,
+      "pr_auc_defect": null,
+      "pr_auc_ok": null,
+      "brier": null,
+      "accuracy": 0.9606,
+      "balanced_accuracy": 0.8934,
+      "defect_recall": 0.9922,
+      "missed_defect_rate": 0.0078,
+      "ok_fast_track_rate": 0.7947,
+      "cost_per_1000": 98.4,
+      "confusion": {
+        "tn": 329,
+        "fp": 85,
+        "fn": 17,
+        "tp": 2161
+      }
+    },
+    "logistic_regression": {
+      "threshold": 0.19,
+      "roc_auc": 0.8467,
+      "pr_auc_defect": 0.9547,
+      "pr_auc_ok": 0.6173,
+      "brier": 0.092,
+      "accuracy": 0.8511,
+      "balanced_accuracy": 0.5338,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0676,
+      "cost_per_1000": 148.9,
+      "confusion": {
+        "tn": 28,
+        "fp": 386,
+        "fn": 0,
+        "tp": 2178
+      }
+    },
+    "random_forest": {
+      "threshold": 0.59,
+      "roc_auc": 0.897,
+      "pr_auc_defect": 0.9625,
+      "pr_auc_ok": 0.8359,
+      "brier": 0.041,
+      "accuracy": 0.9626,
+      "balanced_accuracy": 0.8917,
+      "defect_recall": 0.9959,
+      "missed_defect_rate": 0.0041,
+      "ok_fast_track_rate": 0.7874,
+      "cost_per_1000": 68.7,
+      "confusion": {
+        "tn": 326,
+        "fp": 88,
+        "fn": 9,
+        "tp": 2169
+      }
+    },
+    "random_forest_smote": {
+      "threshold": 0.32,
+      "roc_auc": 0.9027,
+      "pr_auc_defect": 0.9628,
+      "pr_auc_ok": 0.8483,
+      "brier": 0.0505,
+      "accuracy": 0.9572,
+      "balanced_accuracy": 0.8747,
+      "defect_recall": 0.9959,
+      "missed_defect_rate": 0.0041,
+      "ok_fast_track_rate": 0.7536,
+      "cost_per_1000": 74.1,
+      "confusion": {
+        "tn": 312,
+        "fp": 102,
+        "fn": 9,
+        "tp": 2169
+      }
+    },
+    "hist_gradient_boosting": {
+      "threshold": 0.11,
+      "roc_auc": 0.9123,
+      "pr_auc_defect": 0.9706,
+      "pr_auc_ok": 0.8706,
+      "brier": 0.0363,
+      "accuracy": 0.9606,
+      "balanced_accuracy": 0.8817,
+      "defect_recall": 0.9977,
+      "missed_defect_rate": 0.0023,
+      "ok_fast_track_rate": 0.7657,
+      "cost_per_1000": 56.7,
+      "confusion": {
+        "tn": 317,
+        "fp": 97,
+        "fn": 5,
+        "tp": 2173
+      }
+    },
+    "hgb_domain_features": {
+      "threshold": 0.09,
+      "roc_auc": 0.9107,
+      "pr_auc_defect": 0.9699,
+      "pr_auc_ok": 0.8651,
+      "brier": 0.0363,
+      "accuracy": 0.9583,
+      "balanced_accuracy": 0.8754,
+      "defect_recall": 0.9972,
+      "missed_defect_rate": 0.0028,
+      "ok_fast_track_rate": 0.7536,
+      "cost_per_1000": 62.5,
+      "confusion": {
+        "tn": 312,
+        "fp": 102,
+        "fn": 6,
+        "tp": 2172
+      }
+    },
+    "xgboost": {
+      "threshold": 0.1,
+      "roc_auc": 0.9152,
+      "pr_auc_defect": 0.9726,
+      "pr_auc_ok": 0.8679,
+      "brier": 0.0363,
+      "accuracy": 0.9522,
+      "balanced_accuracy": 0.8542,
+      "defect_recall": 0.9982,
+      "missed_defect_rate": 0.0018,
+      "ok_fast_track_rate": 0.7101,
+      "cost_per_1000": 61.7,
+      "confusion": {
+        "tn": 294,
+        "fp": 120,
+        "fn": 4,
+        "tp": 2174
+      }
+    }
+  },
+  "test": {
+    "threshold": 0.11,
+    "roc_auc": 0.8456,
+    "pr_auc_defect": 0.9457,
+    "pr_auc_ok": 0.7679,
+    "brier": 0.0496,
+    "accuracy": 0.9398,
+    "balanced_accuracy": 0.8225,
+    "defect_recall": 0.9945,
+    "missed_defect_rate": 0.0055,
+    "ok_fast_track_rate": 0.6505,
+    "cost_per_1000": 101.9,
+    "confusion": {
+      "tn": 67,
+      "fp": 36,
+      "fn": 3,
+      "tp": 542
+    },
+    "ci95": {
+      "cost_per_1000": [
+        57.1,
+        171.3375
+      ],
+      "missed_defect_rate": [
+        0.0,
+        0.013
+      ],
+      "ok_fast_track_rate": [
+        0.5586,
+        0.7407
+      ],
+      "accuracy": [
+        0.9213,
+        0.9568
+      ]
+    }
+  },
+  "reference": {
+    "inspect_everything_cost_per_1000": 159.0,
+    "majority_class_accuracy": 0.841,
+    "threshold_rules": [
+      "MaintenanceHours > 10",
+      "DefectRate > 3.01",
+      "QualityScore < 74.5",
+      "ProductionVolume > 803"
+    ],
+    "threshold_rules_test": {
+      "threshold": 0.5,
+      "roc_auc": null,
+      "pr_auc_defect": null,
+      "pr_auc_ok": null,
+      "brier": null,
+      "accuracy": 0.9475,
+      "balanced_accuracy": 0.8586,
+      "defect_recall": 0.989,
+      "missed_defect_rate": 0.011,
+      "ok_fast_track_rate": 0.7282,
+      "cost_per_1000": 135.8,
+      "confusion": {
+        "tn": 75,
+        "fp": 28,
+        "fn": 6,
+        "tp": 539
+      }
+    }
+  },
+  "trained_at": "2026-12-18T13:01:17+00:00",
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.10.0"
+  }
+}

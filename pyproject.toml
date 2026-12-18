@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "defect-risk"
+version = "1.0.0"
+description = "Cost-aware defect-risk scoring for manufacturing batches"
+requires-python = ">=3.12"
+dependencies = []  # pinned in requirements.txt so saved models load reproducibly
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

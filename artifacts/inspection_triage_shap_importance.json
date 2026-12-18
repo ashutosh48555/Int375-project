@@ -1,0 +1,18 @@
+{
+  "MaintenanceHours": 1.2211,
+  "DefectRate": 1.1524,
+  "QualityScore": 0.7845,
+  "ProductionVolume": 0.6862,
+  "StockoutRate": 0.3118,
+  "AdditiveMaterialCost": 0.2881,
+  "SupplierQuality": 0.1947,
+  "ProductionCost": 0.188,
+  "InventoryTurnover": 0.1877,
+  "AdditiveProcessTime": 0.1507,
+  "EnergyConsumption": 0.1357,
+  "EnergyEfficiency": 0.1253,
+  "DeliveryDelay": 0.1062,
+  "DowntimePercentage": 0.1018,
+  "WorkerProductivity": 0.0957,
+  "SafetyIncidents": 0.0672
+}

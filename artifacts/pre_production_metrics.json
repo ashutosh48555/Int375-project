@@ -1,0 +1,252 @@
+{
+  "scenario": "pre_production",
+  "description": "Before a run starts: predict defect risk from plan, supply-chain and maintenance signals only (no inspection outcomes).",
+  "features": [
+    "ProductionVolume",
+    "ProductionCost",
+    "SupplierQuality",
+    "DeliveryDelay",
+    "MaintenanceHours",
+    "DowntimePercentage",
+    "InventoryTurnover",
+    "StockoutRate",
+    "WorkerProductivity",
+    "SafetyIncidents",
+    "EnergyConsumption",
+    "EnergyEfficiency",
+    "AdditiveProcessTime",
+    "AdditiveMaterialCost"
+  ],
+  "n_train": 2592,
+  "n_test": 648,
+  "defect_share": 0.8404,
+  "cost_model": {
+    "missed_defect": 10.0,
+    "false_alarm": 1.0
+  },
+  "selected_model": "hgb_domain_features",
+  "cv": {
+    "majority_class": {
+      "threshold": 0.83,
+      "roc_auc": 0.4988,
+      "pr_auc_defect": 0.8399,
+      "pr_auc_ok": 0.1593,
+      "brier": 0.1342,
+      "accuracy": 0.8403,
+      "balanced_accuracy": 0.5,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0,
+      "cost_per_1000": 159.7,
+      "confusion": {
+        "tn": 0,
+        "fp": 414,
+        "fn": 0,
+        "tp": 2178
+      }
+    },
+    "threshold_rules": {
+      "threshold": 0.5,
+      "roc_auc": null,
+      "pr_auc_defect": null,
+      "pr_auc_ok": null,
+      "brier": null,
+      "accuracy": 0.7631,
+      "balanced_accuracy": 0.7876,
+      "defect_recall": 0.7516,
+      "missed_defect_rate": 0.2484,
+      "ok_fast_track_rate": 0.8237,
+      "cost_per_1000": 2115.4,
+      "confusion": {
+        "tn": 341,
+        "fp": 73,
+        "fn": 541,
+        "tp": 1637
+      }
+    },
+    "logistic_regression": {
+      "threshold": 0.35,
+      "roc_auc": 0.761,
+      "pr_auc_defect": 0.9379,
+      "pr_auc_ok": 0.3235,
+      "brier": 0.1203,
+      "accuracy": 0.8407,
+      "balanced_accuracy": 0.5012,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0024,
+      "cost_per_1000": 159.3,
+      "confusion": {
+        "tn": 1,
+        "fp": 413,
+        "fn": 0,
+        "tp": 2178
+      }
+    },
+    "random_forest": {
+      "threshold": 0.37,
+      "roc_auc": 0.7982,
+      "pr_auc_defect": 0.9442,
+      "pr_auc_ok": 0.3636,
+      "brier": 0.11,
+      "accuracy": 0.8403,
+      "balanced_accuracy": 0.5,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0,
+      "cost_per_1000": 159.7,
+      "confusion": {
+        "tn": 0,
+        "fp": 414,
+        "fn": 0,
+        "tp": 2178
+      }
+    },
+    "random_forest_smote": {
+      "threshold": 0.02,
+      "roc_auc": 0.7951,
+      "pr_auc_defect": 0.946,
+      "pr_auc_ok": 0.3638,
+      "brier": 0.1344,
+      "accuracy": 0.8403,
+      "balanced_accuracy": 0.5,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0,
+      "cost_per_1000": 159.7,
+      "confusion": {
+        "tn": 0,
+        "fp": 414,
+        "fn": 0,
+        "tp": 2178
+      }
+    },
+    "hist_gradient_boosting": {
+      "threshold": 0.05,
+      "roc_auc": 0.7993,
+      "pr_auc_defect": 0.9465,
+      "pr_auc_ok": 0.3751,
+      "brier": 0.1166,
+      "accuracy": 0.8403,
+      "balanced_accuracy": 0.5,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0,
+      "cost_per_1000": 159.7,
+      "confusion": {
+        "tn": 0,
+        "fp": 414,
+        "fn": 0,
+        "tp": 2178
+      }
+    },
+    "hgb_domain_features": {
+      "threshold": 0.12,
+      "roc_auc": 0.7982,
+      "pr_auc_defect": 0.9474,
+      "pr_auc_ok": 0.3813,
+      "brier": 0.1164,
+      "accuracy": 0.841,
+      "balanced_accuracy": 0.5024,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0048,
+      "cost_per_1000": 159.0,
+      "confusion": {
+        "tn": 2,
+        "fp": 412,
+        "fn": 0,
+        "tp": 2178
+      }
+    },
+    "xgboost": {
+      "threshold": 0.15,
+      "roc_auc": 0.797,
+      "pr_auc_defect": 0.9483,
+      "pr_auc_ok": 0.3636,
+      "brier": 0.1177,
+      "accuracy": 0.8407,
+      "balanced_accuracy": 0.5012,
+      "defect_recall": 1.0,
+      "missed_defect_rate": 0.0,
+      "ok_fast_track_rate": 0.0024,
+      "cost_per_1000": 159.3,
+      "confusion": {
+        "tn": 1,
+        "fp": 413,
+        "fn": 0,
+        "tp": 2178
+      }
+    }
+  },
+  "test": {
+    "threshold": 0.12,
+    "roc_auc": 0.7318,
+    "pr_auc_defect": 0.9265,
+    "pr_auc_ok": 0.2952,
+    "brier": 0.129,
+    "accuracy": 0.841,
+    "balanced_accuracy": 0.5,
+    "defect_recall": 1.0,
+    "missed_defect_rate": 0.0,
+    "ok_fast_track_rate": 0.0,
+    "cost_per_1000": 159.0,
+    "confusion": {
+      "tn": 0,
+      "fp": 103,
+      "fn": 0,
+      "tp": 545
+    },
+    "ci95": {
+      "cost_per_1000": [
+        132.6625,
+        186.7
+      ],
+      "missed_defect_rate": [
+        0.0,
+        0.0
+      ],
+      "ok_fast_track_rate": [
+        0.0,
+        0.0
+      ],
+      "accuracy": [
+        0.8133,
+        0.8673
+      ]
+    }
+  },
+  "reference": {
+    "inspect_everything_cost_per_1000": 159.0,
+    "majority_class_accuracy": 0.841,
+    "threshold_rules": [
+      "MaintenanceHours > 10",
+      "ProductionVolume > 803",
+      "EnergyConsumption > 4.92e+03"
+    ],
+    "threshold_rules_test": {
+      "threshold": 0.5,
+      "roc_auc": null,
+      "pr_auc_defect": null,
+      "pr_auc_ok": null,
+      "brier": null,
+      "accuracy": 0.7469,
+      "balanced_accuracy": 0.7511,
+      "defect_recall": 0.745,
+      "missed_defect_rate": 0.255,
+      "ok_fast_track_rate": 0.7573,
+      "cost_per_1000": 2183.6,
+      "confusion": {
+        "tn": 78,
+        "fp": 25,
+        "fn": 139,
+        "tp": 406
+      }
+    }
+  },
+  "trained_at": "2026-12-18T13:01:49+00:00",
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.10.0"
+  }
+}
