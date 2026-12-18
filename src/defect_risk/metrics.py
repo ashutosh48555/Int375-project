@@ -83,3 +83,46 @@ def bootstrap_ci(y, proba, threshold: float, n: int = 1000, seed: int = 0) -> di
             draws[k].append(m[k])
     return {k: [round(float(np.percentile(v, 2.5)), 4), round(float(np.percentile(v, 97.5)), 4)]
             for k, v in draws.items()}
+
+
+def cost_curve(y, proba, c_miss=COST_MISSED_DEFECT, c_fa=COST_FALSE_ALARM) -> list[dict]:
+    """Expected cost per 1,000 batches at every threshold on the 0.01 grid."""
+    y = np.asarray(y).astype(int)
+    proba = np.asarray(proba, dtype=float)
+    grid = np.round(np.arange(0.01, 1.0, 0.01), 2)
+    return [{"threshold": float(t), "cost_per_1000": round(expected_cost(y, proba >= t, c_miss, c_fa), 2)}
+            for t in grid]
+
+
+def calibration_table(y, proba, edges=(0.0, 0.1, 0.3, 0.5, 0.7, 0.9, 1.0)) -> list[dict]:
+    """How often batches in each predicted-risk band were really high-defect.
+
+    Bands are fixed (not quantiles) so they read as plain statements:
+    "of the test batches scored 90-100%, 99% were high-defect".
+    """
+    y = np.asarray(y).astype(int)
+    proba = np.asarray(proba, dtype=float)
+    rows = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        mask = (proba >= lo) & ((proba < hi) if hi < 1.0 else (proba <= hi))
+        n = int(mask.sum())
+        rows.append({
+            "band": [lo, hi],
+            "n": n,
+            "mean_predicted": round(float(proba[mask].mean()), 4) if n else None,
+            "observed_defect_rate": round(float(y[mask].mean()), 4) if n else None,
+        })
+    return rows
+
+
+def expected_calibration_error(y, proba, bins: int = 10) -> float:
+    """Weighted gap between predicted and observed defect rates (equal-width bins)."""
+    y = np.asarray(y).astype(int)
+    proba = np.asarray(proba, dtype=float)
+    idx = np.minimum((proba * bins).astype(int), bins - 1)
+    ece = 0.0
+    for b in range(bins):
+        m = idx == b
+        if m.any():
+            ece += m.mean() * abs(proba[m].mean() - y[m].mean())
+    return round(float(ece), 4)

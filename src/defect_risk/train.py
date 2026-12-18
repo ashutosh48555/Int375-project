@@ -19,8 +19,10 @@ from datetime import datetime, timezone
 
 import joblib
 import numpy as np
+import pandas as pd
 import sklearn
 from sklearn.base import clone
+from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold, cross_val_predict, train_test_split
 
 from .config import (
@@ -28,7 +30,10 @@ from .config import (
     RANDOM_STATE, SCENARIOS, TARGET, TEST_SIZE,
 )
 from .data import load_dataset
-from .metrics import best_threshold, bootstrap_ci, evaluate, inspect_everything_cost
+from .metrics import (
+    best_threshold, bootstrap_ci, calibration_table, evaluate,
+    expected_calibration_error, inspect_everything_cost,
+)
 from .models import candidates
 
 
@@ -47,10 +52,11 @@ def run(scenario_name: str, data_path=DATA_PATH, out_dir=ARTIFACTS_DIR,
     )
     cv = StratifiedKFold(n_splits=CV_FOLDS, shuffle=True, random_state=RANDOM_STATE)
 
-    cv_results = {}
+    cv_results, oof = {}, {}
     models = {k: v for k, v in candidates().items() if not only or k in only}
     for name, model in models.items():
         p = oof_proba(model, X_tr, y_tr, cv)
+        oof[name] = p
         thr = 0.5 if len(np.unique(p)) <= 2 else best_threshold(y_tr, p)
         cv_results[name] = evaluate(y_tr, p, thr)
         if verbose:
@@ -75,10 +81,29 @@ def run(scenario_name: str, data_path=DATA_PATH, out_dir=ARTIFACTS_DIR,
     rule = clone(models["threshold_rules"]) if "threshold_rules" in models else None
     reference = {"inspect_everything_cost_per_1000": round(inspect_everything_cost(y_te), 1),
                  "majority_class_accuracy": round(float((y_te == 1).mean()), 4)}
+    rule_flag = None
     if rule is not None:
         rule.fit(X_tr, y_tr)
+        rule_flag = rule.predict(X_te)
         reference["threshold_rules"] = rule.describe()
-        reference["threshold_rules_test"] = evaluate(y_te, rule.predict(X_te), 0.5)
+        reference["threshold_rules_test"] = evaluate(y_te, rule_flag, 0.5)
+
+    # Checks that the score is real rather than an artefact of leakage.
+    shuffled = np.random.default_rng(RANDOM_STATE).permutation(y_tr.to_numpy())
+    p_shuffled = oof_proba(clone(models[best_name]), X_tr, shuffled, cv)
+    sanity = {
+        "duplicate_rows": int(df.duplicated().sum()),
+        "rows_in_both_train_and_test": int(
+            X_tr.merge(X_te, how="inner", on=list(X.columns)).shape[0]
+        ),
+        # Same model, same CV, labels randomly shuffled: should be ~0.5.
+        "shuffled_label_cv_roc_auc": round(float(roc_auc_score(shuffled, p_shuffled)), 4),
+        "real_label_cv_roc_auc": cv_results[best_name]["roc_auc"],
+    }
+    calibration = {
+        "test_table": calibration_table(y_te, test_proba),
+        "test_ece": expected_calibration_error(y_te, test_proba),
+    }
 
     report = {
         "scenario": scenario.name,
@@ -91,6 +116,8 @@ def run(scenario_name: str, data_path=DATA_PATH, out_dir=ARTIFACTS_DIR,
         "cv": cv_results,
         "test": test_metrics,
         "reference": reference,
+        "calibration": calibration,
+        "sanity_checks": sanity,
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "versions": {"python": platform.python_version(), "scikit-learn": sklearn.__version__},
     }
@@ -102,6 +129,14 @@ def run(scenario_name: str, data_path=DATA_PATH, out_dir=ARTIFACTS_DIR,
         out_dir / f"{scenario.name}.joblib",
     )
     (out_dir / f"{scenario.name}_metrics.json").write_text(json.dumps(report, indent=2))
+    # Scores behind every number in the report, so the app can re-pick the
+    # threshold for another cost ratio without retraining or touching the test set.
+    pd.concat([
+        pd.DataFrame({"split": "cv", "row": X_tr.index, "y": y_tr.to_numpy(), "p": oof[best_name].round(6),
+                      "rule_flag": pd.NA}),
+        pd.DataFrame({"split": "test", "row": X_te.index, "y": y_te.to_numpy(), "p": test_proba.round(6),
+                      "rule_flag": rule_flag if rule_flag is not None else pd.NA}),
+    ]).to_csv(out_dir / f"{scenario.name}_scores.csv", index=False)
     if verbose:
         t = test_metrics
         print(f"-> selected {best_name} @ threshold {threshold}: hold-out "
